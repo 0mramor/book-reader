@@ -1,0 +1,388 @@
+body {
+  margin: 0;
+  font-family: sans-serif;
+  background: #f2f2f2;
+}
+
+#app {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+
+header,
+footer {
+  padding: 10px;
+  background: #ddd;
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  align-items: center;
+}
+
+#viewer {
+  flex: 1;
+  background: #fff;
+  overflow: hidden;
+}
+
+button {
+  padding: 10px 20px;
+  font-size: 16px;
+}
+
+#center {
+  flex: 1;
+  max-width: 600px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+#slider {
+  width: 100%;
+}
+
+/* ---------- Окно перевода ---------- */
+#popup {
+  position: fixed;
+  z-index: 10;
+  max-width: 300px;
+  padding: 8px 12px;
+  background: #222;
+  color: #fff;
+  border-radius: 8px;
+  font-size: 16px;
+  transform: translateY(-100%);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+}
+
+#popup[hidden] {
+  display: none;
+}
+
+#popup.below {
+  transform: none;
+}
+
+#popup-text {
+  max-height: 30vh;
+  overflow-y: auto;
+}
+
+#save-btn {
+  margin-top: 8px;
+  padding: 5px 12px;
+  font-size: 14px;
+}
+
+#save-btn[hidden] {
+  display: none;
+}
+
+/* ---------- Мои слова ---------- */
+#words-panel {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 20px;
+  box-sizing: border-box;
+}
+
+#words-panel[hidden] {
+  display: none;
+}
+
+#words-box {
+  background: #fff;
+  border-radius: 10px;
+  width: 100%;
+  max-width: 700px;
+  max-height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+#words-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 16px;
+  border-bottom: 1px solid #ddd;
+}
+
+#words-head h2 {
+  margin: 0;
+  font-size: 20px;
+}
+
+#words-count {
+  color: #888;
+  font-weight: normal;
+}
+
+#words-list {
+  overflow-y: auto;
+  padding: 0 16px;
+}
+
+.word-item {
+  padding: 12px 0;
+  border-bottom: 1px solid #eee;
+}
+
+.word-main {
+  font-size: 18px;
+  font-weight: bold;
+}
+
+.word-translation {
+  font-size: 18px;
+  margin-top: 2px;
+}
+
+.word-context {
+  margin-top: 6px;
+  font-size: 14px;
+  color: #666;
+  font-style: italic;
+}
+
+.word-meta {
+  margin-top: 6px;
+  font-size: 12px;
+  color: #999;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.word-meta button {
+  padding: 3px 10px;
+  font-size: 12px;
+}
+
+.empty {
+  padding: 20px 0;
+  color: #888;
+  text-align: center;
+}
+/* пунктир под сохранённым словом в предложении */
+.word-hl {
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 2px;
+  color: #bbb;
+}
+
+/* длинный текст: оригинал и перевод визуально разделены */
+.word-item.long .word-main {
+  font-size: 16px;
+  font-weight: normal;
+  color: #888;
+  padding-left: 10px;
+  border-left: 3px solid #666;
+}
+
+.word-item.long .word-translation {
+  margin-top: 10px;
+  padding-left: 10px;
+  border-left: 3px solid #4a9eff;
+  font-size: 17px;
+}
+/* ---------- Вкладки и фильтры ---------- */
+#words-tabs {
+  display: flex;
+  gap: 8px;
+  padding: 10px 16px 0;
+}
+
+.tab {
+  padding: 8px 16px;
+  font-size: 15px;
+  opacity: 0.6;
+}
+
+.tab.active {
+  opacity: 1;
+  font-weight: bold;
+  border-bottom: 3px solid #4a9eff;
+}
+
+#words-filters {
+  display: flex;
+  gap: 8px;
+  padding: 10px 16px;
+  border-bottom: 1px solid #ddd;
+}
+
+#words-search {
+  flex: 1;
+  min-width: 0;
+  padding: 8px;
+  font-size: 15px;
+}
+
+#words-book {
+  max-width: 40%;
+  padding: 8px;
+  font-size: 15px;
+}
+
+.word-actions {
+  display: flex;
+  gap: 8px;
+}
+/* ---------- Плашка «Удалено / Отменить» ---------- */
+#undo-toast {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px;
+  background: #222;
+  color: #fff;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+  max-width: 90%;
+}
+
+#undo-toast button {
+  padding: 5px 12px;
+  font-size: 14px;
+}
+#undo-toast .toast-close {
+  padding: 2px 8px;
+  font-size: 20px;
+  line-height: 1;
+  background: transparent;
+  color: #aaa;
+  border: none;
+  cursor: pointer;
+}
+
+#undo-toast .toast-close:hover {
+  color: #fff;
+}
+/* ---------- Экраны: библиотека и чтение ---------- */
+#library,
+#reader {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+#library[hidden],
+#reader[hidden] {
+  display: none;
+}
+
+#reader-title {
+  flex: 1;
+  text-align: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: bold;
+}
+
+/* ---------- Библиотека ---------- */
+#books-grid {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 16px;
+  align-content: start;
+}
+
+.book-card {
+  background: #fff;
+  border: 1px solid #ddd;
+  border-radius: 10px;
+  overflow: hidden;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+}
+
+.book-cover {
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  background: #ccc;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+  box-sizing: border-box;
+  text-align: center;
+  font-weight: bold;
+  color: #333;
+  overflow: hidden;
+}
+
+.book-info {
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.book-title {
+  font-weight: bold;
+  font-size: 14px;
+  line-height: 1.2;
+  max-height: 2.4em;
+  overflow: hidden;
+}
+
+.book-author {
+  font-size: 12px;
+  color: #888;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.book-bar {
+  height: 6px;
+  background: #ddd;
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.book-bar > div {
+  height: 100%;
+  background: #4a9eff;
+}
+
+.book-bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+  color: #888;
+}
+
+.book-bottom button {
+  padding: 3px 8px;
+  font-size: 12px;
+}
+
+.library-empty {
+  grid-column: 1 / -1;
+  text-align: center;
+  color: #888;
+  padding: 40px 0;
+}
