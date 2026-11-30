@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Читалка" />
+    <meta name="theme-color" content="#181818" />
+    <title>Читалка</title>
+    <script type="module" crossorigin src="./assets/index-BX9Wawon.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-CBVvutOl.css">
+  </head>
+  <body>
+    <div id="library">
+      <header>
+        <button id="add-btn">+ Добавить книгу</button>
+        <input type="file" id="add-file" accept=".epub,application/epub+zip" multiple hidden />        <button class="theme-toggle" title="Тема"></button>
+        <button class="words-open">Мои слова</button>
+      </header>
+      <div id="books-grid"></div>
+    </div>
+
+    <div id="reader" hidden>
+      <header>
+        <button id="back-btn">← Библиотека</button>
+        <span id="reader-title"></span>
+        <button class="theme-toggle" title="Тема"></button>
+        <button class="words-open">Мои слова</button>
+      </header>
+      <div id="viewer"></div>
+      <footer>
+        <button id="prev">← Назад</button>
+        <div id="center">
+          <input type="range" id="slider" min="0" max="1000" value="0" disabled />
+          <span id="progress">Откройте книгу</span>
+        </div>
+        <button id="next">Вперёд →</button>
+      </footer>
+    </div>
+
+    <div id="popup" hidden>
+      <div id="popup-text"></div>
+      <button id="save-btn">Сохранить</button>
+    </div>
+
+    <div id="words-panel" hidden>
+      <div id="words-box">
+        <div id="words-head">
+          <h2>Мои слова</h2>
+          <button id="words-close">Закрыть</button>
+        </div>
+        <div id="words-tabs">
+          <button class="tab active" data-tab="learning">Учу</button>
+          <button class="tab" data-tab="learned">Выучено</button>
+        </div>
+        <div id="words-filters">
+          <input type="search" id="words-search" placeholder="Поиск по слову или переводу" />
+          <select id="words-book"></select>
+        </div>
+        <div id="words-list"></div>
+      </div>
+    </div>
+
+  </body>
+</html>
