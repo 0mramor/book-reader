@@ -31,6 +31,54 @@ if (navigator.storage && navigator.storage.persist) {
   navigator.storage.persist()
 }
 
+// ---------- Тема оформления ----------
+let theme = 'dark'
+try {
+  theme = localStorage.getItem('theme') || 'dark'
+} catch (err) {
+  // хранилище недоступно, остаётся тёмная
+}
+
+function registerReaderThemes() {
+  const textTags =
+    'p, span, div, li, blockquote, h1, h2, h3, h4, h5, h6, i, em, b, strong, td, th, font, small'
+
+  rendition.themes.register('dark', {
+    'html, body': { background: '#181818 !important', color: '#c4c4c4 !important' },
+    [textTags]: { color: '#c4c4c4 !important' },
+    'a, a *': { color: '#8ab4f8 !important' },
+    '::selection': { background: 'rgba(110, 168, 254, 0.35)' },
+  })
+
+  rendition.themes.register('light', {
+    'html, body': { background: '#ffffff !important', color: '#222222 !important' },
+    [textTags]: { color: '#222222 !important' },
+    'a, a *': { color: '#1a5fb4 !important' },
+  })
+
+  rendition.themes.select(theme)
+}
+
+function applyTheme() {
+  document.documentElement.dataset.theme = theme
+  document.querySelectorAll('.theme-toggle').forEach((b) => {
+    b.textContent = theme === 'dark' ? '☀️' : '🌙'
+  })
+  if (rendition) rendition.themes.select(theme)
+}
+
+document.querySelectorAll('.theme-toggle').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    theme = theme === 'dark' ? 'light' : 'dark'
+    try {
+      localStorage.setItem('theme', theme)
+    } catch (err) {
+      // не страшно, тема просто не запомнится
+    }
+    applyTheme()
+  })
+})
+
 // ---------- Плашка внизу (уведомления и «Отменить») ----------
 function closeToast() {
   clearInterval(toastTimer)
@@ -186,9 +234,8 @@ function hidePopup() {
   current = null
 }
 
-function getContext(sel, text) {
+function getContext(node, text) {
   if (text.length > 200) return ''
-  let node = sel.anchorNode
   if (node && node.nodeType === 3) node = node.parentElement
   const block =
     node && node.closest
@@ -237,26 +284,83 @@ async function showTranslation(text, context, rect, frameRect) {
   }
 }
 
-function handleSelection(contents) {
-  const win = contents.window
-  const sel = win.getSelection()
-  if (!sel || sel.rangeCount === 0) return hidePopup()
+// Находит слово под точкой касания (x, y в координатах страницы книги)
+function wordRangeAt(doc, x, y) {
+  let node = null
+  let offset = 0
 
-  // Если просто нажали (ничего не выделено), расширяем до слова
-  if (sel.isCollapsed) {
-    sel.modify('move', 'backward', 'word')
-    sel.modify('extend', 'forward', 'word')
+  if (doc.caretRangeFromPoint) {
+    const r = doc.caretRangeFromPoint(x, y)
+    if (!r) return null
+    node = r.startContainer
+    offset = r.startOffset
+  } else if (doc.caretPositionFromPoint) {
+    const p = doc.caretPositionFromPoint(x, y)
+    if (!p) return null
+    node = p.offsetNode
+    offset = p.offset
+  } else {
+    return null
   }
 
-  const text = sel
+  if (!node || node.nodeType !== 3) return null
+
+  const text = node.textContent
+  const isWordChar = (ch) => /[\p{L}\p{N}'’-]/u.test(ch)
+  let start = offset
+  let end = offset
+  while (start > 0 && isWordChar(text[start - 1])) start--
+  while (end < text.length && isWordChar(text[end])) end++
+  if (start === end) return null
+
+  const range = doc.createRange()
+  range.setStart(node, start)
+  range.setEnd(node, end)
+
+  // проверяем, что нажали действительно на слово, а не рядом с ним
+  const margin = 8
+  const hit = [...range.getClientRects()].some(
+    (r) =>
+      x >= r.left - margin &&
+      x <= r.right + margin &&
+      y >= r.top - margin &&
+      y <= r.bottom + margin
+  )
+  return hit ? range : null
+}
+
+function translateRange(contents, range) {
+  const text = range
     .toString()
+    .replace(/\s+/g, ' ')
     .replace(/^[\p{P}\s]+|[\p{P}\s]+$/gu, '')
   if (!text || text.length > 2000) return hidePopup()
 
-  const context = getContext(sel, text)
-  const rect = sel.getRangeAt(0).getBoundingClientRect()
-  const frameRect = win.frameElement.getBoundingClientRect()
+  // это же слово уже показано, повторно не переводим
+  if (current && current.text === text && !popup.hidden) return
+
+  const context = getContext(range.startContainer, text)
+  const rect = range.getBoundingClientRect()
+  const frameRect = contents.window.frameElement.getBoundingClientRect()
   showTranslation(text, context, rect, frameRect)
+}
+
+// Выделение (мышью, или долгим нажатием и ручками на телефоне)
+function handleSelection(contents) {
+  const sel = contents.window.getSelection()
+  if (!sel || sel.rangeCount === 0 || sel.isCollapsed) return
+  translateRange(contents, sel.getRangeAt(0))
+}
+
+// Нажатие (тап) на слово
+function handleTap(contents, e) {
+  const sel = contents.window.getSelection()
+  if (sel && !sel.isCollapsed) return // выделение обрабатывает handleSelection
+  if (e.target && e.target.closest && e.target.closest('a')) return
+
+  const range = wordRangeAt(contents.document, e.clientX, e.clientY)
+  if (!range) return hidePopup()
+  translateRange(contents, range)
 }
 
 // ---------- Сохранение слов ----------
@@ -502,7 +606,7 @@ async function renderLibrary() {
       coverUrls.push(url)
       cover.src = url
       cover.alt = rec.title
-        } else {
+    } else {
       cover = document.createElement('div')
       cover.className = 'book-cover'
       cover.textContent = rec.title
@@ -663,11 +767,22 @@ async function openBook(id) {
     spread: 'none',
   })
 
+  registerReaderThemes()
+
   rendition.hooks.content.register((contents) => {
-    contents.document.addEventListener('mouseup', () => {
-      setTimeout(() => handleSelection(contents), 10)
+    const doc = contents.document
+    let selTimer = null
+
+    // выделение: мышью или долгим нажатием и ручками на телефоне
+    doc.addEventListener('selectionchange', () => {
+      clearTimeout(selTimer)
+      selTimer = setTimeout(() => handleSelection(contents), 500)
     })
-    contents.document.addEventListener('keydown', handleKey)
+
+    // нажатие (тап) на слово
+    doc.addEventListener('click', (e) => handleTap(contents, e))
+
+    doc.addEventListener('keydown', handleKey)
   })
 
   rendition.on('relocated', onRelocated)
@@ -716,4 +831,5 @@ async function backToLibrary() {
 
 document.getElementById('back-btn').addEventListener('click', backToLibrary)
 
+applyTheme()
 renderLibrary()

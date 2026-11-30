@@ -3,13 +3,16 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Читалка" />
+    <meta name="theme-color" content="#181818" />
     <title>Читалка</title>
   </head>
   <body>
     <div id="library">
       <header>
         <button id="add-btn">+ Добавить книгу</button>
-        <input type="file" id="add-file" accept=".epub" multiple hidden />
+        <input type="file" id="add-file" accept=".epub,application/epub+zip" multiple hidden />        <button class="theme-toggle" title="Тема"></button>
         <button class="words-open">Мои слова</button>
       </header>
       <div id="books-grid"></div>
@@ -19,6 +22,7 @@
       <header>
         <button id="back-btn">← Библиотека</button>
         <span id="reader-title"></span>
+        <button class="theme-toggle" title="Тема"></button>
         <button class="words-open">Мои слова</button>
       </header>
       <div id="viewer"></div>

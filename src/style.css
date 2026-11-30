@@ -1,34 +1,116 @@
+/* ---------- Темы ---------- */
+:root {
+  color-scheme: dark;
+  --bg: #121212;
+  --panel: #1c1c1c;
+  --bar: #1a1a1a;
+  --text: #d6d6d6;
+  --muted: #8c8c8c;
+  --border: #2e2e2e;
+  --btn: #2a2a2a;
+  --btn-hover: #353535;
+  --accent: #6ea8fe;
+  --reader-bg: #181818;
+  --popup-bg: #2b2b2b;
+  --popup-text: #f0f0f0;
+  --cover-bg: #2a2a2a;
+  --overlay: rgba(0, 0, 0, 0.65);
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+  --bg: #f2f2f2;
+  --panel: #ffffff;
+  --bar: #e4e4e4;
+  --text: #222222;
+  --muted: #777777;
+  --border: #dddddd;
+  --btn: #f0f0f0;
+  --btn-hover: #e4e4e4;
+  --accent: #2a7de1;
+  --reader-bg: #ffffff;
+  --popup-bg: #222222;
+  --popup-text: #ffffff;
+  --cover-bg: #cccccc;
+  --overlay: rgba(0, 0, 0, 0.5);
+}
+
+/* ---------- Общее ---------- */
 body {
   margin: 0;
   font-family: sans-serif;
-  background: #f2f2f2;
-}
-
-#app {
-  display: flex;
-  flex-direction: column;
-  height: 100vh;
+  background: var(--bg);
+  color: var(--text);
 }
 
 header,
 footer {
   padding: 10px;
-  background: #ddd;
+  background: var(--bar);
   display: flex;
   gap: 10px;
   justify-content: center;
   align-items: center;
 }
 
-#viewer {
-  flex: 1;
-  background: #fff;
-  overflow: hidden;
-}
-
 button {
   padding: 10px 20px;
   font-size: 16px;
+  background: var(--btn);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+button:hover {
+  background: var(--btn-hover);
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.theme-toggle {
+  padding: 8px 12px;
+}
+
+input[type='search'],
+select {
+  background: var(--btn);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+
+/* ---------- Экраны: библиотека и чтение ---------- */
+#library,
+#reader {
+  height: 100vh;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+#library[hidden],
+#reader[hidden] {
+  display: none;
+}
+
+#viewer {
+  flex: 1;
+  background: var(--reader-bg);
+  overflow: hidden;
+}
+
+#reader-title {
+  flex: 1;
+  text-align: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: bold;
 }
 
 #center {
@@ -42,6 +124,12 @@ button {
 
 #slider {
   width: 100%;
+  accent-color: var(--accent);
+}
+
+#progress {
+  font-size: 14px;
+  color: var(--muted);
 }
 
 /* ---------- Окно перевода ---------- */
@@ -50,8 +138,8 @@ button {
   z-index: 10;
   max-width: 300px;
   padding: 8px 12px;
-  background: #222;
-  color: #fff;
+  background: var(--popup-bg);
+  color: var(--popup-text);
   border-radius: 8px;
   font-size: 16px;
   transform: translateY(-100%);
@@ -86,7 +174,7 @@ button {
   position: fixed;
   inset: 0;
   z-index: 20;
-  background: rgba(0, 0, 0, 0.5);
+  background: var(--overlay);
   display: flex;
   justify-content: center;
   align-items: flex-start;
@@ -99,7 +187,8 @@ button {
 }
 
 #words-box {
-  background: #fff;
+  background: var(--panel);
+  color: var(--text);
   border-radius: 10px;
   width: 100%;
   max-width: 700px;
@@ -113,7 +202,7 @@ button {
   justify-content: space-between;
   align-items: center;
   padding: 10px 16px;
-  border-bottom: 1px solid #ddd;
+  border-bottom: 1px solid var(--border);
 }
 
 #words-head h2 {
@@ -121,81 +210,6 @@ button {
   font-size: 20px;
 }
 
-#words-count {
-  color: #888;
-  font-weight: normal;
-}
-
-#words-list {
-  overflow-y: auto;
-  padding: 0 16px;
-}
-
-.word-item {
-  padding: 12px 0;
-  border-bottom: 1px solid #eee;
-}
-
-.word-main {
-  font-size: 18px;
-  font-weight: bold;
-}
-
-.word-translation {
-  font-size: 18px;
-  margin-top: 2px;
-}
-
-.word-context {
-  margin-top: 6px;
-  font-size: 14px;
-  color: #666;
-  font-style: italic;
-}
-
-.word-meta {
-  margin-top: 6px;
-  font-size: 12px;
-  color: #999;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.word-meta button {
-  padding: 3px 10px;
-  font-size: 12px;
-}
-
-.empty {
-  padding: 20px 0;
-  color: #888;
-  text-align: center;
-}
-/* пунктир под сохранённым словом в предложении */
-.word-hl {
-  text-decoration: underline dotted;
-  text-underline-offset: 3px;
-  text-decoration-thickness: 2px;
-  color: #bbb;
-}
-
-/* длинный текст: оригинал и перевод визуально разделены */
-.word-item.long .word-main {
-  font-size: 16px;
-  font-weight: normal;
-  color: #888;
-  padding-left: 10px;
-  border-left: 3px solid #666;
-}
-
-.word-item.long .word-translation {
-  margin-top: 10px;
-  padding-left: 10px;
-  border-left: 3px solid #4a9eff;
-  font-size: 17px;
-}
-/* ---------- Вкладки и фильтры ---------- */
 #words-tabs {
   display: flex;
   gap: 8px;
@@ -211,14 +225,14 @@ button {
 .tab.active {
   opacity: 1;
   font-weight: bold;
-  border-bottom: 3px solid #4a9eff;
+  border-bottom: 3px solid var(--accent);
 }
 
 #words-filters {
   display: flex;
   gap: 8px;
   padding: 10px 16px;
-  border-bottom: 1px solid #ddd;
+  border-bottom: 1px solid var(--border);
 }
 
 #words-search {
@@ -234,10 +248,82 @@ button {
   font-size: 15px;
 }
 
+#words-list {
+  overflow-y: auto;
+  padding: 0 16px;
+}
+
+.word-item {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.word-main {
+  font-size: 18px;
+  font-weight: bold;
+}
+
+.word-translation {
+  font-size: 18px;
+  margin-top: 2px;
+}
+
+.word-context {
+  margin-top: 6px;
+  font-size: 14px;
+  color: var(--muted);
+  font-style: italic;
+}
+
+/* пунктир под сохранённым словом в предложении */
+.word-hl {
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 2px;
+  color: var(--text);
+}
+
+.word-meta {
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--muted);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.word-meta button {
+  padding: 3px 10px;
+  font-size: 12px;
+}
+
 .word-actions {
   display: flex;
   gap: 8px;
 }
+
+/* длинный текст: оригинал и перевод визуально разделены */
+.word-item.long .word-main {
+  font-size: 16px;
+  font-weight: normal;
+  color: var(--muted);
+  padding-left: 10px;
+  border-left: 3px solid var(--muted);
+}
+
+.word-item.long .word-translation {
+  margin-top: 10px;
+  padding-left: 10px;
+  border-left: 3px solid var(--accent);
+  font-size: 17px;
+}
+
+.empty {
+  padding: 20px 0;
+  color: var(--muted);
+  text-align: center;
+}
+
 /* ---------- Плашка «Удалено / Отменить» ---------- */
 #undo-toast {
   position: fixed;
@@ -249,8 +335,8 @@ button {
   align-items: center;
   gap: 12px;
   padding: 10px 16px;
-  background: #222;
-  color: #fff;
+  background: var(--popup-bg);
+  color: var(--popup-text);
   border-radius: 8px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
   max-width: 90%;
@@ -260,6 +346,7 @@ button {
   padding: 5px 12px;
   font-size: 14px;
 }
+
 #undo-toast .toast-close {
   padding: 2px 8px;
   font-size: 20px;
@@ -272,27 +359,6 @@ button {
 
 #undo-toast .toast-close:hover {
   color: #fff;
-}
-/* ---------- Экраны: библиотека и чтение ---------- */
-#library,
-#reader {
-  height: 100vh;
-  display: flex;
-  flex-direction: column;
-}
-
-#library[hidden],
-#reader[hidden] {
-  display: none;
-}
-
-#reader-title {
-  flex: 1;
-  text-align: center;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-weight: bold;
 }
 
 /* ---------- Библиотека ---------- */
@@ -307,8 +373,8 @@ button {
 }
 
 .book-card {
-  background: #fff;
-  border: 1px solid #ddd;
+  background: var(--panel);
+  border: 1px solid var(--border);
   border-radius: 10px;
   overflow: hidden;
   cursor: pointer;
@@ -320,7 +386,7 @@ button {
   width: 100%;
   aspect-ratio: 2 / 3;
   object-fit: cover;
-  background: #ccc;
+  background: var(--cover-bg);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -328,7 +394,7 @@ button {
   box-sizing: border-box;
   text-align: center;
   font-weight: bold;
-  color: #333;
+  color: var(--text);
   overflow: hidden;
 }
 
@@ -349,7 +415,7 @@ button {
 
 .book-author {
   font-size: 12px;
-  color: #888;
+  color: var(--muted);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -357,14 +423,14 @@ button {
 
 .book-bar {
   height: 6px;
-  background: #ddd;
+  background: var(--border);
   border-radius: 3px;
   overflow: hidden;
 }
 
 .book-bar > div {
   height: 100%;
-  background: #4a9eff;
+  background: var(--accent);
 }
 
 .book-bottom {
@@ -372,7 +438,7 @@ button {
   justify-content: space-between;
   align-items: center;
   font-size: 12px;
-  color: #888;
+  color: var(--muted);
 }
 
 .book-bottom button {
@@ -383,6 +449,6 @@ button {
 .library-empty {
   grid-column: 1 / -1;
   text-align: center;
-  color: #888;
+  color: var(--muted);
   padding: 40px 0;
 }
